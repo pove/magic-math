@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Text } from '@react-three/drei'
+import SceneText from '../three/SceneText'
 import * as THREE from 'three'
 import { WoodFloor } from './shell'
 
@@ -90,9 +90,9 @@ function ClockFace({ position, radius = 2.8 }) {
       {NUMERALS.map((n, i) => {
         const a = (i / 12) * Math.PI * 2
         return (
-          <Text key={n} position={[Math.sin(a) * radius * 0.8, Math.cos(a) * radius * 0.8, 0.06]} fontSize={0.34} color="#1c1714" anchorX="center" anchorY="middle">
+          <SceneText key={n} position={[Math.sin(a) * radius * 0.8, Math.cos(a) * radius * 0.8, 0.06]} fontSize={0.34} color="#1c1714" anchorX="center" anchorY="middle">
             {n}
-          </Text>
+          </SceneText>
         )
       })}
       {/* Hands */}

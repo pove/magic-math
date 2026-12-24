@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Text } from '@react-three/drei'
+import SceneText from '../three/SceneText'
 import * as THREE from 'three'
 import { Banner } from './kit'
 import { WoodFloor } from './shell'
@@ -66,7 +66,7 @@ function Blackboard() {
         </mesh>
       ))}
       {SUMS.map((s, i) => (
-        <Text
+        <SceneText
           key={s}
           position={[i % 2 ? 1.9 : -1.7, 1.35 - i * 0.62, 0.16]}
           fontSize={0.42}
@@ -76,7 +76,7 @@ function Blackboard() {
         >
           {s}
           <meshBasicMaterial ref={(el) => (lines.current[i] = el?.color ? el : lines.current[i])} color="#e8efe9" toneMapped={false} />
-        </Text>
+        </SceneText>
       ))}
       <mesh ref={starRef} position={[3.2, 1.2, 0.17]} scale={0.3}>
         <extrudeGeometry args={[star, { depth: 0.05, bevelEnabled: false }]} />

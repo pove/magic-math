@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import { getLevelData } from '../data/levels'
@@ -65,7 +65,7 @@ export default function CastleScreen2D({ viewMode }) {
           </div>
         </div>
         <HeartsBar lives={activeProfile.lives} />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 w-full sm:w-auto">
           <ModeToggle />
           {viewMode.supports3D && <ViewModeToggle viewMode={viewMode} />}
           <motion.button

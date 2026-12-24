@@ -1,5 +1,5 @@
 import { useState, useRef, lazy, Suspense } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router'
 import { motion } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import { JOKES } from '../data/jokes'
@@ -69,10 +69,10 @@ export default function BossScreen() {
           actors: { anchorRef: actorSlotRef, profile: activeProfile, phase: 'playing', wizard: true, wizardTalking: true },
         })}
       >
-        <div className="h-full flex flex-col items-center justify-center p-4 sm:p-6 gap-4 sm:gap-6 overflow-y-auto overflow-x-hidden">
+        <div className="h-full flex flex-col items-center [justify-content:safe_center] p-4 sm:p-6 gap-4 sm:gap-6 overflow-y-auto overflow-x-hidden">
           <button
             onClick={() => { sfx.click(); navigate('/castle') }}
-            className="absolute top-4 left-4 text-white/50 hover:text-white/90 text-xl transition-colors"
+            className="absolute z-10 top-2 left-2 p-2 text-white/50 hover:text-white/90 text-xl transition-colors"
             title="Volver al castillo"
           >🏰</button>
           {use3DRoom ? (

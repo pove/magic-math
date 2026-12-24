@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router'
 import { GameProvider, useGame } from './context/GameContext'
 
 import ProfilesScreen from './screens/ProfilesScreen'
@@ -65,7 +65,10 @@ function AppRoutes() {
 export default function App() {
   return (
     <GameProvider>
-      <HashRouter>
+      {/* Finishing a room saves progress and navigates in the same step. Router 7
+          defers navigation by default, which would briefly show the next room
+          under the old route — keep both changes in a single render. */}
+      <HashRouter useTransitions={false}>
         <AppRoutes />
       </HashRouter>
     </GameProvider>

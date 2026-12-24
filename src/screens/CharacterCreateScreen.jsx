@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import useViewport from '../hooks/useViewport'
@@ -38,7 +38,7 @@ export default function CharacterCreateScreen() {
   }
 
   return (
-    <div className="h-dvh bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="h-dvh bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e] flex flex-col items-center [justify-content:safe_center] p-4 sm:p-6 overflow-y-auto">
       <motion.div
         className="w-full max-w-lg shrink-0"
         initial={{ opacity: 0, y: 20 }}

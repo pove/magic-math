@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { useGame } from '../context/GameContext'
@@ -42,7 +42,7 @@ export default function VictoryGameScreen() {
   }
 
   return (
-    <div className="h-dvh bg-gradient-to-br from-[#000000] via-[#1c1405] to-[#0d0d0d] flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto">
+    <div className="h-dvh bg-gradient-to-br from-[#000000] via-[#1c1405] to-[#0d0d0d] flex flex-col items-center [justify-content:safe_center] p-4 sm:p-6 text-center overflow-y-auto">
       {/* Stars */}
       {Array.from({ length: 30 }).map((_, i) => (
         <div

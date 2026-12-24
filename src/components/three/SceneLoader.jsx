@@ -175,6 +175,8 @@ export function LoadingScreen({ visible }) {
           <div className="w-56 sm:w-72 h-3 rounded-full bg-white/10 overflow-hidden border border-white/10">
             <motion.div
               className="h-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-amber-300"
+              // Without a starting width it begins full and shrinks back
+              initial={{ width: '8%' }}
               animate={{ width: `${Math.max(8, pct)}%` }}
               transition={{ ease: 'easeOut', duration: 0.4 }}
             />

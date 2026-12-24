@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Text } from '@react-three/drei'
+import SceneText from '../three/SceneText'
 import * as THREE from 'three'
 import { stoneTextures, runeBandTexture } from '../three/textures'
 import { windowGlassGeometry, windowFrameGeometry } from './windowGeometry'
@@ -259,7 +259,7 @@ export default function FloorNode({ level, index, status, onSelect, r = 7.8, sho
       {showLabels && (
       <>
       <Billboard position={[0, 2, 0]} radius={rTop + 1.2}>
-        <Text
+        <SceneText
           position={[-0.55, 0, 0]}
           fontSize={1.5}
           color={label(status === 'locked' ? '#6b6485' : '#fef3c7')}
@@ -268,8 +268,8 @@ export default function FloorNode({ level, index, status, onSelect, r = 7.8, sho
           outlineColor="#000000"
         >
           {String(level.floor)}
-        </Text>
-        <Text
+        </SceneText>
+        <SceneText
           position={[0.95, 0.6, 0.01]}
           fontSize={0.9}
           color={label(status === 'done' ? '#34d399' : status === 'locked' ? '#6b6485' : '#fbbf24')}
@@ -278,12 +278,12 @@ export default function FloorNode({ level, index, status, onSelect, r = 7.8, sho
           outlineColor="#000000"
         >
           {status === 'done' ? '✓' : status === 'locked' ? '🔒' : '★'}
-        </Text>
+        </SceneText>
       </Billboard>
 
       {/* Room name below the number, dimmer — billboard too */}
       <Billboard position={[0, 0.95, 0]} radius={rTop + 1.2}>
-        <Text
+        <SceneText
           fontSize={0.72}
           color={label(status === 'locked' ? '#565073' : '#e9e4ff')}
           anchorX="center"
@@ -292,7 +292,7 @@ export default function FloorNode({ level, index, status, onSelect, r = 7.8, sho
           maxWidth={13}
         >
           {level.name}
-        </Text>
+        </SceneText>
       </Billboard>
       </>
       )}

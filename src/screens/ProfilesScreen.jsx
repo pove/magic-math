@@ -1,10 +1,12 @@
-﻿import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+﻿import { Suspense, lazy, useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import Character from '../components/PixiCharacter'
-import ShareCodeModal from '../components/ShareCodeModal'
 import ImportCodeModal from '../components/ImportCodeModal'
+
+// Brings the QR generator along, only needed when sharing
+const ShareCodeModal = lazy(() => import('../components/ShareCodeModal'))
 
 function Stars() {
   return (
@@ -88,7 +90,7 @@ export default function ProfilesScreen() {
   const profile = deleteTarget ? state.profiles.find((p) => p.id === deleteTarget) : null
 
   return (
-    <div className="relative h-dvh bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="relative h-dvh bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e] flex flex-col items-center [justify-content:safe_center] p-4 sm:p-6 overflow-y-auto">
       <Stars />
 
       <motion.div
@@ -116,11 +118,11 @@ export default function ProfilesScreen() {
             >
               <button
                 onClick={(e) => { e.stopPropagation(); setDeleteTarget(p.id) }}
-                className="absolute top-3 right-3 text-white/40 hover:text-red-400 text-xl transition-colors"
+                className="absolute top-1 right-1 p-2 leading-none text-white/40 hover:text-red-400 text-xl transition-colors"
               >🗑️</button>
               <button
                 onClick={(e) => { e.stopPropagation(); setShareTarget(p.id) }}
-                className="absolute top-3 right-11 text-white/40 hover:text-amber-400 text-xl transition-colors"
+                className="absolute top-1 right-10 p-2 leading-none text-white/40 hover:text-amber-400 text-xl transition-colors"
                 title="Continuar en otro dispositivo"
               >📤</button>
 
@@ -172,7 +174,7 @@ export default function ProfilesScreen() {
 
         <motion.button
           onClick={() => setShowImport(true)}
-          className="block mx-auto mt-2 font-body text-white/50 hover:text-amber-400 text-sm underline transition-colors"
+          className="block mx-auto mt-2 py-2 font-body text-white/50 hover:text-amber-400 text-sm underline transition-colors"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}
         >
           📥 Tengo un código de otro dispositivo
@@ -188,10 +190,12 @@ export default function ProfilesScreen() {
           />
         )}
         {shareTarget && (
-          <ShareCodeModal
-            profile={state.profiles.find((p) => p.id === shareTarget)}
-            onClose={() => setShareTarget(null)}
-          />
+          <Suspense key="share" fallback={null}>
+            <ShareCodeModal
+              profile={state.profiles.find((p) => p.id === shareTarget)}
+              onClose={() => setShareTarget(null)}
+            />
+          </Suspense>
         )}
         {showImport && (
           <ImportCodeModal initialCode={importCode} onClose={handleCloseImport} />

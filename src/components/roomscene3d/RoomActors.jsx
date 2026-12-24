@@ -31,6 +31,13 @@ const ANIM = {
   wave: 'CharacterArmature|Wave',
   hit: 'CharacterArmature|HitRecieve',
 }
+// Pets (Kenney) and monsters (Quaternius) name their clips differently, and
+// flying monsters have no walk at all: they just keep flapping.
+const COMPANION_ANIM = {
+  pet: { walk: 'walk', yes: 'gesture-positive', no: 'gesture-negative' },
+  monster: { walk: 'Walk', yes: 'Yes', no: 'No' },
+  flying: { walk: 'Flying_Idle', yes: 'Yes', no: 'No' },
+}
 
 // Where each actor stands relative to the stage spot
 const PLAYER_OFFSET = [-0.6, 0, 0.15]
@@ -520,10 +527,11 @@ export default function RoomActors({
           : action === 'wrongAnswer' ? ANIM.hit
             : character.animation
 
+  const companionClips = COMPANION_ANIM[companion?.animation === 'Flying_Idle' ? 'flying' : profile?.activeCompanion?.type]
   const companionAnim =
-    action === 'correctAnswer' ? 'Yes'
-      : action === 'wrongAnswer' ? 'No'
-        : phase === 'entering' || phase === 'leaving' ? 'Walk'
+    action === 'correctAnswer' ? companionClips?.yes
+      : action === 'wrongAnswer' ? companionClips?.no
+        : phase === 'entering' || phase === 'leaving' ? companionClips?.walk
           : companion?.animation
 
   const chest = [standAt[0], 1.0, standAt[2]]

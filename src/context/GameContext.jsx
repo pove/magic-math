@@ -1,5 +1,4 @@
 import { createContext, useContext, useReducer, useEffect } from 'react'
-import { v4 as uuidv4 } from 'uuid'
 import { getBossRoom } from '../engine/floorConfig'
 import { DEFAULT_LIVES } from '../engine/gameConfig'
 import { getCharacter3dById } from '../data/characters3d'
@@ -8,6 +7,10 @@ const LS_KEY = 'magic_school_profiles'
 const LS_ACTIVE = 'magic_school_active_id'
 
 const DEFAULT_EQUIPPED = { hair: null, top: null, bottom: null, shoes: null, hat: null, glasses: null, wings: null, accessory: null }
+
+// Only has to be unique among this device's few profiles
+// (crypto.randomUUID is unavailable over plain http).
+const newProfileId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 function loadProfiles() {
   try {
@@ -30,7 +33,7 @@ function reducer(state, action) {
   switch (action.type) {
     case 'CREATE_PROFILE': {
       const profile = {
-        id: uuidv4(),
+        id: newProfileId(),
         name: action.payload.name,
         gender: action.payload.gender,
         ageMode: action.payload.ageMode,

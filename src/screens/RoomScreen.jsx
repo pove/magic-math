@@ -1,5 +1,5 @@
 ﻿import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react'
-import { Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { Navigate, useNavigate, useLocation } from 'react-router'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import { generateQuestion, getMaxUniqueQuestions } from '../engine/mathEngine'
@@ -54,7 +54,7 @@ export default function RoomScreen() {
   const { activeProfile, loseLife, resetFloor, advanceRoom, unlockSkin, updateProfile } = useGame()
   const navigate = useNavigate()
   const location = useLocation()
-  const { isCompact, isShort } = useViewport()
+  const { isCompact, isShort, isSnug, isTight } = useViewport()
   const { mode: castleViewMode } = useCastleViewMode()
 
   // Repasar una planta ya superada desde el castillo entra en "modo práctica":
@@ -75,9 +75,9 @@ export default function RoomScreen() {
   // to leave space for the answer panel (worst case: the tall numeric
   // keyboard) below on short/narrow phones.
   const characterSize = isBoss
-    ? (isShort ? 62 : isCompact ? 68 : 110)
-    : (isShort ? 86 : isCompact ? 96 : 110)
-  const magoSize = isShort ? 68 : isCompact ? 74 : 155
+    ? (isShort ? 62 : isTight ? 56 : isCompact ? 68 : 110)
+    : (isShort ? 86 : isTight ? 60 : isSnug ? 84 : isCompact ? 96 : 110)
+  const magoSize = isShort ? 68 : isTight ? 60 : isCompact ? 74 : 155
   // Mirrors the castle's own 2D/3D toggle — switching the castle back to 2D
   // should show the 2D sprite in rooms too, even if a 3D character is saved.
   const is3D = castleViewMode === '3d'
@@ -92,8 +92,8 @@ export default function RoomScreen() {
   // column vs. question column split) rather than picked by eye, so the
   // character fills most of its column instead of floating in empty space.
   const character3dSize = isBoss
-    ? (isShort ? 140 : isCompact ? 175 : 260)
-    : (isShort ? 195 : isCompact ? 235 : 340)
+    ? (isShort ? 140 : isTight ? 105 : isSnug ? 145 : isCompact ? 175 : 260)
+    : (isShort ? 195 : isTight ? 105 : isSnug ? 165 : isCompact ? 235 : 340)
   // No pedir más preguntas de las que hay combinaciones únicas posibles (p.ej. la
   // planta 1 solo repasa la tabla del 2 hasta ×5 → como mucho 5 preguntas, sin repetir).
   const maxUnique = getMaxUniqueQuestions(activeProfile?.ageMode, floor, room, activeProfile?.currentMode)
@@ -380,7 +380,7 @@ export default function RoomScreen() {
                 onClick={() => navigate('/castle')}
                 // The room is being completed: leaving now would lose it
                 disabled={leaving || feedback === 'correct'}
-                className="disabled:opacity-30 text-white/50 hover:text-white/90 text-xl leading-none transition-colors"
+                className="disabled:opacity-30 p-2 -m-1 text-white/50 hover:text-white/90 text-xl leading-none transition-colors"
                 title="Volver al castillo"
               >🏰</button>
               <div className="min-w-0">
@@ -411,7 +411,7 @@ export default function RoomScreen() {
             stacks the character above the question, where there is vertical
             room to spare and no width to give away.
           */}
-          <div className="flex-1 flex flex-col landscape:flex-row gap-2 landscape:gap-4 short:landscape:gap-2 items-center justify-center min-h-0 overflow-y-auto overflow-x-hidden">
+          <div className="flex-1 flex flex-col landscape:flex-row gap-2 landscape:gap-4 short:landscape:gap-2 items-center landscape:[align-items:safe_center] [justify-content:safe_center] min-h-0 overflow-y-auto overflow-x-hidden">
             {/* Character (+ the wizard, in the boss exam) - animates independently of the question/answers fade */}
             {/* flex-wrap: on the narrowest phones, the 3D character (with a
                 companion) plus the boss exam's wizard can be wider than the
@@ -505,7 +505,7 @@ export default function RoomScreen() {
             {/* Question + answers */}
             {/* Capped width + a little right-hand room, so the card's corner
                 sparkles and the buttons' hover zoom never poke past the screen */}
-            <motion.div className="w-full landscape:flex-1 landscape:max-w-[34rem] flex flex-col gap-3 sm:gap-4 short:gap-1.5 min-w-0 px-1 sm:px-2" {...contentFadeProps}>
+            <motion.div className="w-full landscape:flex-1 landscape:max-w-[34rem] flex flex-col gap-3 sm:gap-4 short:gap-1.5 tight:gap-1.5 min-w-0 px-1 sm:px-2" {...contentFadeProps}>
               <QuestionCard questionText={question.questionText} ageMode={activeProfile.ageMode} />
 
               {question.visualAid && (
@@ -514,17 +514,19 @@ export default function RoomScreen() {
                 </div>
               )}
 
+              {/* Upright, the message floats over the answers: taking up a row of
+                  its own would push the keyboard off small phones. */}
+              <div className="relative">
               <AnimatePresence>
                 {feedback && (
                   <motion.div
-                    className={`text-center font-title text-xl sm:text-3xl ${feedback === 'correct' ? 'text-emerald-400' : 'text-red-400'}`}
+                    className={`text-center font-title text-xl sm:text-3xl portrait:absolute portrait:z-10 portrait:inset-x-0 portrait:top-0 portrait:mx-auto portrait:w-fit portrait:max-w-full portrait:px-4 portrait:py-2 portrait:rounded-2xl portrait:bg-[#1a0533]/95 landscape:mb-3 short:mb-1 ${feedback === 'correct' ? 'text-emerald-400' : 'text-red-400'}`}
                     initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
                   >
                     {feedback === 'correct' ? '¡CORRECTO! ✨' : '¡VUELVE A INTENTARLO! 💫'}
                   </motion.div>
                 )}
               </AnimatePresence>
-
               <AnswerPanel
                 interfaceType={question.interfaceType}
                 options={question.options}
@@ -533,6 +535,7 @@ export default function RoomScreen() {
                 disabled={disabled || entering || leaving}
                 ageMode={activeProfile.ageMode}
               />
+              </div>
             </motion.div>
           </div>
         </div>

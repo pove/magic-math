@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router'
 import { motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { useGame } from '../context/GameContext'
@@ -43,7 +43,7 @@ export default function VictoryFloorScreen() {
   return (
     <div className="h-dvh w-full overflow-hidden">
       <SceneBackground floor={prevFloor}>
-        <div className="h-full w-full flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto">
+        <div className="h-full w-full flex flex-col items-center [justify-content:safe_center] p-4 sm:p-6 text-center overflow-y-auto">
       <motion.div className="shrink-0" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 10 }}>
         <DirectorMago animationState="applaud" size={directorSize} />
       </motion.div>

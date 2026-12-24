@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import DirectorMago from '../components/DirectorMago'
@@ -39,7 +39,7 @@ export default function DefeatScreen() {
   return (
     <div className="h-dvh w-full overflow-hidden">
       <SceneBackground floor={activeProfile.currentFloor}>
-        <div className="h-full flex flex-col items-center justify-center p-4 sm:p-6 gap-4 sm:gap-6 text-center overflow-y-auto">
+        <div className="h-full flex flex-col items-center [justify-content:safe_center] p-4 sm:p-6 gap-4 sm:gap-6 text-center overflow-y-auto">
           <div className="flex gap-3 sm:gap-6 items-end shrink-0">
             <DirectorMago animationState="sad" size={characterSize} />
             <Character

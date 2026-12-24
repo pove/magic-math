@@ -31,10 +31,14 @@ export function useMediaQuery(query) {
  * variants instead; the breakpoints here mirror them on purpose:
  *   isCompact ↔ everything below `sm:`
  *   isShort   ↔ phone held in landscape, where vertical room is the scarce axis
+ *   isSnug    ↔ small phone held upright
+ *   isTight   ↔ `tight:`, the same phone with the browser bars showing
  */
 export default function useViewport() {
   const isPortrait = useMediaQuery('(orientation: portrait)')
   const isCompact = useMediaQuery('(max-width: 639px)')
   const isShort = useMediaQuery('(max-height: 480px)')
-  return { isPortrait, isCompact, isShort }
+  const isSnug = useMediaQuery('(orientation: portrait) and (max-height: 740px)')
+  const isTight = useMediaQuery('(orientation: portrait) and (max-height: 600px)')
+  return { isPortrait, isCompact, isShort, isSnug, isTight }
 }

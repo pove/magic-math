@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, useEffect } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import { LEVELS } from '../data/levels'
@@ -238,9 +238,9 @@ export default function CastleScreen3D({ viewMode }) {
       {/* HUD — one bar rather than two floating corners, so the left and right
           groups can never overlap on a narrow phone */}
       <div className="absolute top-0 inset-x-0 p-3 sm:p-4 flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
           <ViewModeToggle viewMode={viewMode} />
-          <ModeToggle />
+          <ModeToggle className="order-last sm:order-none" />
           <div className="bg-black/50 text-amber-300 font-title px-3 sm:px-4 py-2 rounded-xl border border-white/10 backdrop-blur text-xs sm:text-sm truncate">
             🧙 <span className="hidden sm:inline">{activeProfile.name} · </span>Planta {currentFloor}/12
           </div>

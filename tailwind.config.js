@@ -9,6 +9,8 @@ export default {
         // out. Declared last so it overrides the sm:/md: rules it competes
         // with.
         short: { raw: '(max-height: 480px)' },
+        // Small phone held upright with the browser bars showing
+        tight: { raw: '(orientation: portrait) and (max-height: 600px)' },
       },
       fontFamily: {
         title: ['"Fredoka One"', 'cursive'],

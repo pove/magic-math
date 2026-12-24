@@ -4,6 +4,8 @@ import { motion } from 'framer-motion'
 export default function TimerBar({ timeLimit = 30, onTimeUp, active = true }) {
   const [remaining, setRemaining] = useState(timeLimit)
   const intervalRef = useRef(null)
+  const onTimeUpRef = useRef(onTimeUp)
+  onTimeUpRef.current = onTimeUp
 
   useEffect(() => {
     setRemaining(timeLimit)
@@ -15,17 +17,16 @@ export default function TimerBar({ timeLimit = 30, onTimeUp, active = true }) {
       return
     }
     intervalRef.current = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(intervalRef.current)
-          onTimeUp?.()
-          return 0
-        }
-        return prev - 1
-      })
+      setRemaining((prev) => Math.max(0, prev - 1))
     }, 1000)
     return () => clearInterval(intervalRef.current)
-  }, [active, onTimeUp])
+  }, [active])
+
+  useEffect(() => {
+    if (remaining > 0) return
+    clearInterval(intervalRef.current)
+    onTimeUpRef.current?.()
+  }, [remaining])
 
   const pct = (remaining / timeLimit) * 100
   const color = pct > 50 ? '#10b981' : pct > 25 ? '#f59e0b' : '#ef4444'

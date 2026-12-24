@@ -26,11 +26,11 @@ function OptionButton({ value, onClick, disabled, ageMode, index = 0 }) {
   )
 }
 
-function VirtualKeyboard({ onAnswer, ageMode }) {
+function VirtualKeyboard({ onAnswer, disabled }) {
   const [input, setInput] = useState('')
-  const isYoung = ageMode === 'young'
 
   const handleKey = (k) => {
+    if (disabled) return
     sfx.click()
     if (k === '⌫') { setInput((p) => p.slice(0, -1)); return }
     if (k === '✓') { if (input !== '') { onAnswer(Number(input)); setInput('') }; return }
@@ -54,15 +54,16 @@ function VirtualKeyboard({ onAnswer, ageMode }) {
           <motion.button
             key={k}
             onClick={() => handleKey(k)}
-            className={`rounded-xl border-2 backdrop-blur-md font-title text-white shadow-lg shadow-purple-900/40 transition-colors min-h-[48px] short:min-h-[36px] portrait:min-h-[58px] text-xl short:text-base
+            disabled={disabled}
+            className={`disabled:opacity-50 disabled:cursor-not-allowed rounded-xl border-2 backdrop-blur-md font-title text-white shadow-lg shadow-purple-900/40 transition-colors min-h-[48px] short:min-h-[36px] portrait:min-h-[58px] text-xl short:text-base
               ${k === '✓' ? 'bg-emerald-600 border-emerald-400 hover:bg-emerald-500' :
                 k === '⌫' ? 'bg-red-700/60 border-red-400/50 hover:bg-red-600/80' :
                 'bg-gradient-to-b from-white/30 to-white/15 border-white/30 hover:from-amber-300/30 hover:to-white/20 hover:border-amber-400'}`}
             style={{ textShadow: '0 2px 6px rgba(0,0,0,0.7)' }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.9 }}
+            whileHover={disabled ? {} : { scale: 1.05 }}
+            whileTap={disabled ? {} : { scale: 0.9 }}
           >
-            {isYoung && k !== '⌫' && k !== '✓' ? k : k}
+            {k}
           </motion.button>
         ))}
       </div>
@@ -76,7 +77,7 @@ export default function AnswerPanel({ interfaceType, options = [], excludedOptio
     // question just stays up so they can type the right answer instead.
     return (
       <div className="flex justify-center">
-        <VirtualKeyboard onAnswer={onAnswer} ageMode={ageMode} />
+        <VirtualKeyboard onAnswer={onAnswer} disabled={disabled} />
       </div>
     )
   }

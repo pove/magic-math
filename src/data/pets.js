@@ -24,7 +24,11 @@ export const PETS = [
 export const getPetById = (id) => PETS.find((p) => p.id === id)
 export const getPetForFloor = (floor) => PETS.find((p) => p.unlockedAtFloor === floor)
 
-export const getMaxCompletedFloor = (profile) => (profile.completedGame ? 12 : profile.currentFloor - 1)
+// `completedGame` goes back to false when a harder run starts, but
+// `newGamePlus` stays on for good — companions already won must not vanish.
+export const hasFinishedOnce = (profile) => Boolean(profile.completedGame || profile.newGamePlus)
+
+export const getMaxCompletedFloor = (profile) => (hasFinishedOnce(profile) ? 12 : profile.currentFloor - 1)
 
 export const getUnlockedPets = (profile) => {
   const maxFloor = getMaxCompletedFloor(profile)

@@ -6,9 +6,17 @@
 // es que un código escrito a mano, adivinado o con un carácter cambiado
 // (p.ej. para intentar saltar de planta) sea rechazado en vez de aceptado.
 import { SKINS } from '../data/skins'
+import { CHARACTERS_3D } from '../data/characters3d'
+import { PETS, hasFinishedOnce } from '../data/pets'
+import { MONSTERS } from '../data/monsters'
 import { DEFAULT_LIVES } from '../engine/gameConfig'
 
-const VERSION = 1
+// v2 añade personaje 3D, compañero y progreso del modo más avanzado. Los
+// códigos v1 se siguen aceptando. Los ítems se guardan por su posición en
+// SKINS, CHARACTERS_3D, PETS y MONSTERS: añadir siempre al final de esas listas.
+const VERSION = 2
+const COMPANION_LISTS = { pet: PETS, monster: MONSTERS }
+const COMPANION_TYPES = ['pet', 'monster']
 const MODES = ['normal', 'pro', 'super-pro', 'super-chachi']
 const EQUIP_SLOTS = ['hair', 'top', 'bottom', 'shoes', 'hat', 'glasses', 'wings', 'accessory']
 const SIGNATURE_BYTES = 4
@@ -125,6 +133,18 @@ export async function generateSaveCode(profile) {
     writer.write(index + 1, 7) // 0 = nada equipado, N+1 = índice en SKINS
   }
 
+  writer.write(CHARACTERS_3D.findIndex((c) => c.id === profile.character3dId) + 1, 5)
+
+  const companion = profile.activeCompanion
+  const companionIndex = COMPANION_LISTS[companion?.type]?.findIndex((c) => c.id === companion.id) ?? -1
+  writer.write(companionIndex >= 0 ? COMPANION_TYPES.indexOf(companion.type) : 0, 1)
+  writer.write(companionIndex + 1, 5)
+
+  const top = profile.topModeProgress
+  writer.write(top ? 1 : 0, 1)
+  writer.write(top ? top.currentFloor - 1 : 0, 4)
+  writer.write(top ? top.currentRoom - 1 : 0, 3)
+
   const payload = writer.toBytes()
   const signature = await signBytes(payload)
   const full = new Uint8Array(payload.length + signature.length)
@@ -135,7 +155,9 @@ export async function generateSaveCode(profile) {
 }
 
 export async function decodeSaveCode(rawCode) {
-  const clean = String(rawCode).toUpperCase().replace(/[^0-9A-Z]/g, '')
+  // El alfabeto no usa O, I ni L porque se confunden con 0 y 1: si alguien los
+  // teclea, es que quería escribir esos números.
+  const clean = String(rawCode).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '')
   const bytes = base32Decode(clean)
   if (bytes.length <= SIGNATURE_BYTES) throw new Error('INVALID_CODE')
 
@@ -148,7 +170,7 @@ export async function decodeSaveCode(rawCode) {
 
   const reader = new BitReader(payload)
   const version = reader.read(3)
-  if (version !== VERSION) throw new Error('UNSUPPORTED_VERSION')
+  if (version < 1 || version > VERSION) throw new Error('UNSUPPORTED_VERSION')
 
   const gender = reader.read(1) ? 'girl' : 'boy'
   const ageMode = reader.read(1) ? 'older' : 'young'
@@ -167,9 +189,24 @@ export async function decodeSaveCode(rawCode) {
     equippedSkins[slot] = index === 0 ? null : (SKINS[index - 1]?.id ?? null)
   }
 
+  const extras = { topModeProgress: null }
+  if (version >= 2) {
+    extras.character3dId = CHARACTERS_3D[reader.read(5) - 1]?.id ?? null
+    const type = COMPANION_TYPES[reader.read(1)]
+    const companion = COMPANION_LISTS[type][reader.read(5) - 1]
+    extras.activeCompanion = companion ? { type, id: companion.id } : null
+    const hasTop = reader.read(1)
+    const topFloor = reader.read(4) + 1
+    const topRoom = reader.read(3) + 1
+    if (hasTop) extras.topModeProgress = { currentFloor: topFloor, currentRoom: topRoom, lives: DEFAULT_LIVES }
+  }
+
   // El desbloqueo de ítems es determinista según planta/habitación alcanzada,
   // así que no hace falta codificarlo aparte (y así el código es más corto).
+  // Quien ya se ha pasado el juego una vez los tiene todos.
+  const finishedOnce = hasFinishedOnce({ completedGame, newGamePlus })
   const unlockedSkins = SKINS.filter((s) =>
+    finishedOnce ||
     s.unlockedAtFloor < currentFloor ||
     (s.unlockedAtFloor === currentFloor && s.unlockedAtRoom < currentRoom)
   ).map((s) => s.id)
@@ -190,5 +227,6 @@ export async function decodeSaveCode(rawCode) {
     unlockedModes,
     unlockedSkins,
     equippedSkins,
+    ...extras,
   }
 }

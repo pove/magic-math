@@ -227,7 +227,9 @@ function youngPro(floor, room) {
       }
     }
   }
-  return { ...base, interfaceType: floor <= 8 ? '6_options' : 'keyboard', options: floor <= 8 ? base.options : [], visualAid: null }
+  // Las comparaciones se responden con palabras ("Mayor que"...), así que
+  // conservan siempre sus botones: con el teclado numérico serían imposibles.
+  return { ...base, visualAid: null }
 }
 
 // ── OLDER MODE ────────────────────────────────────────────────────────────────

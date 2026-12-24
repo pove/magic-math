@@ -1,14 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const LS_KEY = 'magic_school_castle_view'
 
+// Browsers only allow a handful of live WebGL contexts per page and kill the
+// oldest ones past that limit, so this probes once per page load and frees its
+// context right away instead of leaving one behind on every screen change.
+let webGLSupport = null
 function detectWebGLSupport() {
+  if (webGLSupport !== null) return webGLSupport
   try {
     const canvas = document.createElement('canvas')
-    return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')))
+    const gl = window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl'))
+    webGLSupport = !!gl
+    if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext()
   } catch {
-    return false
+    webGLSupport = false
   }
+  return webGLSupport
 }
 
 /**
@@ -17,7 +25,7 @@ function detectWebGLSupport() {
  * preference: 'auto' | '2d' | '3d', persisted per browser.
  */
 export default function useCastleViewMode() {
-  const supports3D = useMemo(detectWebGLSupport, [])
+  const supports3D = detectWebGLSupport()
   const [preference, setPreferenceState] = useState(() => localStorage.getItem(LS_KEY) || 'auto')
 
   useEffect(() => {

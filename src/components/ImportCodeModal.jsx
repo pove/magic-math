@@ -37,24 +37,14 @@ export default function ImportCodeModal({ initialCode = '', onClose }) {
 
   const handleApply = () => {
     if (!decoded) return
-    const overrides = {
-      currentFloor: decoded.currentFloor,
-      currentRoom: decoded.currentRoom,
-      lives: decoded.lives,
-      score: decoded.score,
-      completedGame: decoded.completedGame,
-      newGamePlus: decoded.newGamePlus,
-      currentMode: decoded.currentMode,
-      unlockedModes: decoded.unlockedModes,
-      unlockedSkins: decoded.unlockedSkins,
-      equippedSkins: decoded.equippedSkins,
-    }
+    const { gender, ageMode, ...progress } = decoded
+    const overrides = { ...progress, castleSelectedFloor: null }
 
     if (target === 'new') {
       if (!name.trim()) return
-      createProfile({ name: name.trim(), gender: decoded.gender, ageMode: decoded.ageMode }, overrides)
+      createProfile({ name: name.trim(), gender, ageMode }, overrides)
     } else {
-      updateProfile(target, { gender: decoded.gender, ageMode: decoded.ageMode, ...overrides })
+      updateProfile(target, { gender, ageMode, ...overrides })
     }
     setDone(true)
   }

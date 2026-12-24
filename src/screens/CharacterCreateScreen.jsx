@@ -162,8 +162,8 @@ export default function CharacterCreateScreen() {
                   and don't survive being squeezed into half of 280px */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
                 {[
-                  { value: 'young', label: '5 años o menos', emoji: '🌟', desc: 'Sumas, restas y comparaciones' },
-                  { value: 'older', label: '8-9 años', emoji: '⚡', desc: 'Tablas de multiplicar' },
+                  { value: 'young', label: 'Hasta 7 años', emoji: '🌟', desc: 'Sumas, restas y comparaciones' },
+                  { value: 'older', label: '8 años o más', emoji: '⚡', desc: 'Tablas de multiplicar' },
                 ].map(({ value, label, emoji, desc }) => (
                   <motion.button
                     key={value}

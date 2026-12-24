@@ -1,5 +1,5 @@
 ﻿import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import { generateQuestion, getMaxUniqueQuestions } from '../engine/mathEngine'
@@ -99,6 +99,8 @@ export default function RoomScreen() {
   const maxUnique = getMaxUniqueQuestions(activeProfile?.ageMode, floor, room, activeProfile?.currentMode)
   const totalQuestions = Math.min(isBoss ? QUESTIONS_BOSS : QUESTIONS_NORMAL, maxUnique)
   const lives = isPractice ? practiceLives : (activeProfile?.lives ?? DEFAULT_LIVES)
+  // Left with 0 lives before reaching the defeat screen (e.g. back button)
+  const [startedDefeated] = useState(() => !isPractice && lives <= 0)
   // First room of a floor gets the big "arriving at a new floor" flourish;
   // any other room gets a quicker "walking into the next room" settle.
   const isNewFloor = room === 1
@@ -159,6 +161,24 @@ export default function RoomScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sceneReady])
 
+  // Feedback and exit beats run on timers; cancel them all when leaving the
+  // room so none of them can navigate the player away from another screen.
+  const pendingTimers = useRef(new Set())
+  const later = useCallback((fn, ms) => {
+    const id = setTimeout(() => {
+      pendingTimers.current.delete(id)
+      fn()
+    }, ms)
+    pendingTimers.current.add(id)
+  }, [])
+  useEffect(() => {
+    const timers = pendingTimers.current
+    return () => {
+      timers.forEach(clearTimeout)
+      timers.clear()
+    }
+  }, [])
+
   const nextQuestion = useCallback(() => {
     const q = generateNewQuestion(activeProfile?.ageMode, floor, room, activeProfile?.currentMode, askedQuestionsRef.current)
     askedQuestionsRef.current.add(q.questionText)
@@ -168,6 +188,28 @@ export default function RoomScreen() {
     setWrongOptions([])
     setTimerKey((k) => k + 1)
   }, [activeProfile, floor, room])
+
+  // Shared by wrong answers and running out of time. The life is taken right
+  // away, so walking out during the feedback doesn't dodge the penalty.
+  const failAttempt = useCallback(() => {
+    setAnimState('wrongAnswer')
+    setFeedback('wrong')
+    setParticles({ type: 'wrong', key: Date.now() })
+    sfx.wrong()
+    const remaining = lives - 1
+    if (isPractice) setPracticeLives(remaining)
+    else loseLife(activeProfile.id)
+    later(() => {
+      setAnimState('idle')
+      if (remaining <= 0) {
+        navigate(isPractice ? '/castle' : '/defeat')
+        return
+      }
+      setDisabled(false)
+      setFeedback(null)
+      setTimerKey((k) => k + 1)
+    }, 700)
+  }, [lives, isPractice, activeProfile, loseLife, navigate, later])
 
   const handleAnswer = useCallback((answer) => {
     if (disabled) return
@@ -181,7 +223,7 @@ export default function RoomScreen() {
       sfx.correct()
       if (!isPractice) updateProfile(activeProfile.id, { score: (activeProfile.score || 0) + 10 })
 
-      setTimeout(() => {
+      later(() => {
         setAnimState('idle')
         const newAnswered = answered + 1
         setAnswered(newAnswered)
@@ -209,39 +251,13 @@ export default function RoomScreen() {
         }
       }, 600)
     } else {
-      setAnimState('wrongAnswer')
-      setFeedback('wrong')
-      setParticles({ type: 'wrong', key: Date.now() })
-      sfx.wrong()
       // Cross the chosen option off the panel (multiple-choice only —
       // AnswerPanel ignores this list for the numeric keyboard), so trying
       // again has one fewer wrong option to pick from.
       setWrongOptions((prev) => [...prev, answer])
-      setTimeout(() => {
-        setAnimState('idle')
-        if (isPractice) {
-          const remaining = practiceLives - 1
-          setPracticeLives(remaining)
-          if (remaining <= 0) {
-            navigate('/castle')
-          } else {
-            setDisabled(false)
-            setFeedback(null)
-            setTimerKey((k) => k + 1)
-          }
-        } else {
-          loseLife(activeProfile.id)
-          if ((activeProfile.lives - 1) <= 0) {
-            navigate('/defeat')
-          } else {
-            setDisabled(false)
-            setFeedback(null)
-            setTimerKey((k) => k + 1)
-          }
-        }
-      }, 700)
+      failAttempt()
     }
-  }, [disabled, question, answered, totalQuestions, activeProfile, floor, room, bossRoom, isPractice, practiceLives, loseLife, unlockSkin, nextQuestion, navigate, updateProfile, is3D])
+  }, [disabled, question, answered, totalQuestions, activeProfile, floor, room, bossRoom, isPractice, unlockSkin, nextQuestion, updateProfile, is3D, later, failAttempt])
 
   // Plays the "character flies off happily" beat, then runs the given action
   // once it's off-screen — so the finished-room state (e.g. a 100% progress
@@ -251,8 +267,8 @@ export default function RoomScreen() {
     setActorPhase('leaving')
     sfx.whoosh()
     setParticles({ type: 'magic', key: Date.now() + 1 })
-    setTimeout(action, leaveCfg.navigateDelayMs)
-  }, [])
+    later(action, leaveCfg.navigateDelayMs)
+  }, [later, leaveCfg])
 
   const advanceAndGo = useCallback((path, state) => {
     leaveThen(() => {
@@ -295,36 +311,11 @@ export default function RoomScreen() {
   const handleTimeUp = useCallback(() => {
     if (disabled) return
     setDisabled(true)
-    setAnimState('wrongAnswer')
-    setFeedback('wrong')
-    setParticles({ type: 'wrong', key: Date.now() })
-    sfx.wrong()
-    setTimeout(() => {
-      setAnimState('idle')
-      if (isPractice) {
-        const remaining = practiceLives - 1
-        setPracticeLives(remaining)
-        if (remaining <= 0) {
-          navigate('/castle')
-        } else {
-          setDisabled(false)
-          setFeedback(null)
-          setTimerKey((k) => k + 1)
-        }
-      } else {
-        loseLife(activeProfile.id)
-        if ((activeProfile.lives - 1) <= 0) {
-          navigate('/defeat')
-        } else {
-          setDisabled(false)
-          setFeedback(null)
-          setTimerKey((k) => k + 1)
-        }
-      }
-    }, 700)
-  }, [disabled, isPractice, practiceLives, activeProfile, loseLife, navigate])
+    failAttempt()
+  }, [disabled, failAttempt])
 
   if (!activeProfile) return null
+  if (startedDefeated) return <Navigate to="/defeat" replace />
 
   const roomLabel = isBoss ? 'Examen del Mago' : `Habitación ${room} de ${normalRooms}`
   const magoState = animState === 'correctAnswer' ? 'applaud' : animState === 'wrongAnswer' ? 'sad' : 'idle'
@@ -387,7 +378,9 @@ export default function RoomScreen() {
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 onClick={() => navigate('/castle')}
-                className="text-white/50 hover:text-white/90 text-xl leading-none transition-colors"
+                // The room is being completed: leaving now would lose it
+                disabled={leaving || feedback === 'correct'}
+                className="disabled:opacity-30 text-white/50 hover:text-white/90 text-xl leading-none transition-colors"
                 title="Volver al castillo"
               >🏰</button>
               <div className="min-w-0">

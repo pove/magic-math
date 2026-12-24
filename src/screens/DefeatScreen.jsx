@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useGame } from '../context/GameContext'
@@ -7,7 +7,6 @@ import Character from '../components/PixiCharacter'
 import SceneBackground from '../components/SceneBackground'
 import useViewport from '../hooks/useViewport'
 import { sfx } from '../engine/sfx'
-import { useEffect } from 'react'
 
 const ENCOURAGING = [
   '¡Los grandes magos aprenden de sus errores! ¡Tú puedes!',
@@ -27,10 +26,13 @@ export default function DefeatScreen() {
 
   useEffect(() => { sfx.defeat() }, [])
 
-  const handleRetry = () => {
-    resetFloor(activeProfile.id)
-    navigate('/room')
-  }
+  // Reset on arrival rather than on "retry": leaving through the castle (or
+  // the browser's back button) must not allow playing on with 0 lives.
+  const isDefeated = activeProfile && activeProfile.lives <= 0
+  useEffect(() => {
+    if (isDefeated) resetFloor(activeProfile.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDefeated])
 
   if (!activeProfile) return null
 
@@ -68,7 +70,7 @@ export default function DefeatScreen() {
             initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.6 }}
           >
             <motion.button
-              onClick={() => { sfx.click(); handleRetry() }}
+              onClick={() => { sfx.click(); navigate('/room') }}
               className="bg-gradient-to-r from-purple-600 to-pink-500 text-white font-title text-lg sm:text-2xl px-6 sm:px-10 py-3 sm:py-4 rounded-full shadow-lg"
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
             >

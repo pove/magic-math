@@ -1,10 +1,12 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { Suspense, lazy, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGame } from '../context/GameContext'
 import Character from '../components/PixiCharacter'
-import ShareCodeModal from '../components/ShareCodeModal'
 import ImportCodeModal from '../components/ImportCodeModal'
+
+// Brings the QR generator along, only needed when sharing
+const ShareCodeModal = lazy(() => import('../components/ShareCodeModal'))
 
 function Stars() {
   return (
@@ -188,10 +190,12 @@ export default function ProfilesScreen() {
           />
         )}
         {shareTarget && (
-          <ShareCodeModal
-            profile={state.profiles.find((p) => p.id === shareTarget)}
-            onClose={() => setShareTarget(null)}
-          />
+          <Suspense key="share" fallback={null}>
+            <ShareCodeModal
+              profile={state.profiles.find((p) => p.id === shareTarget)}
+              onClose={() => setShareTarget(null)}
+            />
+          </Suspense>
         )}
         {showImport && (
           <ImportCodeModal initialCode={importCode} onClose={handleCloseImport} />

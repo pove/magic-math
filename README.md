@@ -25,6 +25,14 @@ npm run build
 
 Los archivos quedan en `/dist`. Sirve la carpeta con cualquier servidor estático (Netlify, Vercel, GitHub Pages, etc.).
 
+## Pruebas
+
+```bash
+npm test
+```
+
+Se ejecutan también antes de cada despliegue.
+
 ## Preview del build
 
 ```bash

@@ -1,7 +1,7 @@
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { useGame } from '../context/GameContext'
 import { CHARACTERS_3D, CC_BY_CREDIT, getCharacter3dById, getDefaultCharacter3dId } from '../data/characters3d'
@@ -15,6 +15,22 @@ const TABS = [
   { key: 'pet', label: 'Mascota', emoji: '🐾' },
   { key: 'monster', label: 'Monstruo', emoji: '👹' },
 ]
+
+const CAMERA_FOV = 40
+// Character + companion side by side, in scene units
+const PAIR_WIDTH = 2.7
+
+/** Steps the camera back on narrow previews so the companion isn't cut off. */
+function FitPair({ centerX }) {
+  const camera = useThree((s) => s.camera)
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
+  useEffect(() => {
+    const visibleHeight = PAIR_WIDTH / aspect
+    const distance = visibleHeight / (2 * Math.tan((CAMERA_FOV * Math.PI) / 360))
+    camera.position.set(centerX + 0.28, 1.28, Math.min(7.8, Math.max(4.5, distance)))
+  }, [camera, aspect, centerX])
+  return null
+}
 
 export default function GuarderiaScreen() {
   const { activeProfile, setCharacter3d, setActiveCompanion } = useGame()
@@ -61,7 +77,7 @@ export default function GuarderiaScreen() {
         <div className="flex flex-col items-center justify-center gap-2 w-full landscape:w-[26rem] p-2 sm:p-4 border-b landscape:border-b-0 landscape:border-r border-white/10 shrink-0 h-80 landscape:h-auto">
           <ErrorBoundary compact>
             <Canvas
-              camera={{ fov: 40, position: [0.48, 1.28, 4.5] }}
+              camera={{ fov: CAMERA_FOV, position: [0.48, 1.28, 4.5] }}
               onCreated={({ gl }) => watchGl(gl)}
               dpr={[1, 2]}
             >
@@ -75,7 +91,8 @@ export default function GuarderiaScreen() {
                   <GltfCharacter key={companion.file} src={companion.file} animationName={companion.animation} targetHeight={companion.height} position={[0.85, 0, 0.4]} rotationY={-0.6} />
                 )}
               </Suspense>
-              <OrbitControls target={[0.2, 0.8, 0]} enablePan={false} minDistance={1.5} maxDistance={8} />
+              <FitPair centerX={companion ? 0.45 : 0.2} />
+              <OrbitControls target={[companion ? 0.45 : 0.2, 0.8, 0]} enablePan={false} minDistance={1.5} maxDistance={8} />
             </Canvas>
           </ErrorBoundary>
         </div>

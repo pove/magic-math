@@ -31,6 +31,12 @@ Bundles:
   Blob:   monster_cat, monster_dog, monster_chicken, monster_greenblob,
           monster_pinkblob, monster_wizard
   Flying: monster_dragon, monster_ghost, monster_alpaking
-  Self-contained .gltf (geometry + texture embedded as base64).
+  Self-contained .glb.
   Flying-category monsters use the "Flying_Idle" animation clip, not "Idle".
   Source: https://quaternius.com/packs/ultimatemonsters.html (Google Drive)
+
+=== CHANGES ===
+  Characters and monsters are optimised copies of the originals: animation
+  clips the game doesn't use were removed and geometry/animations compressed
+  with EXT_meshopt_compression (glTF-Transform). To use another clip, re-export
+  the model from its original source.
